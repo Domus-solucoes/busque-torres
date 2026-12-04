@@ -534,6 +534,12 @@
 
     /* A antiga chamada 'Ver empresa' vira o selo azul clicavel do MASTER. */
     #bannerSection #bannerLink.master-name-strip{
+      position:absolute!important;
+      z-index:7!important;
+      left:18px!important;
+      bottom:17px!important;
+      top:auto!important;
+      right:auto!important;
       display:inline-flex!important;
       align-items:center!important;
       justify-content:flex-start!important;
@@ -1213,8 +1219,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&loaded)autoPlay();});
       <span class="badge">Patrocínio Master</span>
       <h2 id="bannerTitle">Sua empresa pode ser o destaque da cidade.</h2>
       <p id="bannerText">Ganhe visibilidade e fale diretamente com novos clientes da sua região.</p>
-      <a id="bannerLink" class="banner-link master-name-strip" href="cadastro.html" aria-label="Conhecer empresa em destaque"><span class="master-name-strip-label">MASTER</span><strong id="masterVisibleName">Empresa em destaque</strong></a>
     </div>
+    <a id="bannerLink" class="banner-link master-name-strip" href="cadastro.html" aria-label="Conhecer empresa em destaque"><span class="master-name-strip-label">MASTER</span><strong id="masterVisibleName">Empresa em destaque</strong></a>
     <div class="banner-nav">
       <button id="bannerPrev" type="button" aria-label="Banner anterior">‹</button>
       <button id="bannerNext" type="button" aria-label="Próximo banner">›</button>
