@@ -532,41 +532,48 @@
       }
     }
 
-    /* MASTER: selo colorido restrito ao banner, sem faixa azul fora dele. */
-    #bannerSection .master-name-strip{
-      position:absolute!important;
-      z-index:6!important;
-      left:18px;
-      bottom:69px;
-      display:flex!important;
-      align-items:center;
-      gap:9px;
-      max-width:min(66%,520px);
-      width:max-content;
+    /* A antiga chamada 'Ver empresa' vira o selo azul clicavel do MASTER. */
+    #bannerSection #bannerLink.master-name-strip{
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:flex-start!important;
+      gap:9px!important;
+      max-width:calc(100% - 135px)!important;
+      width:max-content!important;
+      min-width:0!important;
+      padding:7px 10px!important;
       margin:0!important;
-      padding:7px 10px;
-      border:1px solid rgba(255,206,104,.85);
-      border-radius:10px;
-      background:linear-gradient(110deg,rgba(6,43,84,.96),rgba(7,90,160,.95));
-      box-shadow:0 4px 14px rgba(0,0,0,.24);
-      color:#fff;
-      pointer-events:none;
+      border:1px solid rgba(255,206,104,.85)!important;
+      border-radius:10px!important;
+      background:linear-gradient(110deg,rgba(6,43,84,.97),rgba(7,90,160,.96))!important;
+      color:#fff!important;
+      box-shadow:0 5px 16px rgba(0,0,0,.25)!important;
+      text-decoration:none!important;
+      text-shadow:none!important;
+      pointer-events:auto!important;
+      cursor:pointer!important;
+    }
+    #bannerSection #bannerLink.master-name-strip:hover,
+    #bannerSection #bannerLink.master-name-strip:focus-visible{
+      background:linear-gradient(110deg,#0b4785,#0876c5)!important;
+      border-color:#fff0bf!important;
     }
     #bannerSection .master-name-strip-label{
       flex:0 0 auto;
       display:inline-flex;
       align-items:center;
       gap:4px;
-      background:#ffcd57;
-      color:#102d49;
       border-radius:6px;
       padding:5px 7px;
+      background:#ffcd57;
+      color:#102d49;
       font-size:.63rem;
       font-weight:950;
       letter-spacing:.04em;
     }
     #bannerSection .master-name-strip-label::before{content:"★";font-size:.79rem}
     #bannerSection #masterVisibleName{
+      display:block;
       min-width:0;
       overflow:hidden;
       text-overflow:ellipsis;
@@ -577,13 +584,13 @@
       line-height:1.25;
     }
     @media(max-width:640px){
-      #bannerSection .master-name-strip{
-        top:10px;
-        left:10px;
-        bottom:auto;
-        max-width:calc(100% - 20px);
-        padding:6px 8px;
-        gap:7px;
+      #bannerSection #bannerLink.master-name-strip{
+        left:13px!important;
+        bottom:13px!important;
+        top:auto!important;
+        max-width:calc(100% - 104px)!important;
+        padding:6px 8px!important;
+        gap:7px!important;
       }
       #bannerSection .master-name-strip-label{font-size:.59rem;padding:4px 6px}
       #bannerSection #masterVisibleName{font-size:.78rem}
@@ -1206,15 +1213,11 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&loaded)autoPlay();});
       <span class="badge">Patrocínio Master</span>
       <h2 id="bannerTitle">Sua empresa pode ser o destaque da cidade.</h2>
       <p id="bannerText">Ganhe visibilidade e fale diretamente com novos clientes da sua região.</p>
-      <a id="bannerLink" class="banner-link" href="https://wa.me/5551999999999" target="_blank" rel="noopener noreferrer">Conhecer empresa <span>→</span></a>
+      <a id="bannerLink" class="banner-link master-name-strip" href="cadastro.html" aria-label="Conhecer empresa em destaque"><span class="master-name-strip-label">MASTER</span><strong id="masterVisibleName">Empresa em destaque</strong></a>
     </div>
     <div class="banner-nav">
       <button id="bannerPrev" type="button" aria-label="Banner anterior">‹</button>
       <button id="bannerNext" type="button" aria-label="Próximo banner">›</button>
-    </div>
-    <div class="master-name-strip" id="masterNameStrip" aria-live="polite">
-      <span class="master-name-strip-label">MASTER</span>
-      <strong id="masterVisibleName">Empresa em destaque</strong>
     </div>
   </section>
 
@@ -1960,8 +1963,6 @@ async function showBanner(){
   $("bannerText").textContent=b.text;
   const nomeMaster=String(b.company?.nome||"Anuncie sua empresa aqui").trim();
   $("masterVisibleName").textContent=nomeMaster;
-  // Mostra tambem o nome no botao que ja existe no MASTER, especialmente no celular.
-  $("bannerLink").replaceChildren(document.createTextNode(b.company?"Ver "+nomeMaster:"Conhecer planos"),document.createTextNode(" →"));
   $("bannerLink").setAttribute("aria-label",b.company?"Conhecer empresa "+nomeMaster:"Conhecer planos do Busque Torres");
   $("bannerLink").href=b.link;
   $("bannerLink").onclick=b.company?(e=>{e.preventDefault();abrirPerfil(b.company)}):null;
