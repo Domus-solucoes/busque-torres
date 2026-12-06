@@ -1369,7 +1369,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&loaded)autoPlay();});
     <div class="bt-offers-filterbar" id="btOffersFilters" role="group" aria-label="Filtrar publicações"><button type="button" data-filter="todas" aria-pressed="true">Todas</button><button type="button" data-filter="promocao" aria-pressed="false">Promoções</button><button type="button" data-filter="trabalho" aria-pressed="false">Trabalhos</button><button type="button" data-filter="novidade" aria-pressed="false">Novidades</button></div>
     <div class="bt-offers-list" id="btOffersList" aria-live="polite"><div class="bt-offers-empty"><strong>Carregando a vitrine...</strong></div></div>
   </div>
-  <div class="bt-offers-bottom"><p>Vitrine gratuita para empresas cadastradas e aprovadas no Busque Torres. Novas publicações passam por aprovação.</p><a href="cadastro.html">CADASTRAR MINHA EMPRESA</a></div>
+  <div class="bt-offers-bottom"><p>Grátis para empresas ativas do Busque Torres. Mostre suas promoções, trabalhos e novidades por 1 ou 3 dias, após aprovação.</p><a href="promocao-do-dia.html">PUBLICAR NA VITRINE GRÁTIS</a></div>
 </aside>
 
 <footer class="site-footer"><div><b>Busque Torres</b><br>Tudo o que você procura em um só lugar.</div><div class="footer-instagram"><a class="instagram-link" href="https://www.instagram.com/busque_torres?stkn=MXQ0MTdkMGR6NmxnZw==" target="_blank" rel="noopener noreferrer" aria-label="Seguir o Busque Torres no Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@busque_torres</span></a></div><div class="access-counter"><button class="access-counter-btn" id="openAccessCounter" type="button">📊 Acessos do Busque Torres</button></div><nav aria-label="Links institucionais"><a href="contato.html">Contato</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a><a href="politica-comercial.html">Política Comercial</a><a href="politica-conteudo.html">Política de Conteúdo</a><a href="cadastro.html">Anuncie sua empresa</a><button type="button" id="footerOpenJobs">Anuncie sua vaga</button></nav><small>© 2026 Busque Torres · Desenvolvido por <b>DOMUS SISTEMAS</b></small></footer>
@@ -2102,7 +2102,7 @@ registrarMetrica("visita_site",null,"index");
     loading=true;
     try{
       if(typeof BusqueAPI==="undefined"||typeof BusqueAPI.rpc!=="function")throw Error("API ainda indisponível");
-      const result=await BusqueAPI.rpc("promocoes_publicas_ativas",{p_cidade_id:"torres"});
+      const result=await BusqueAPI.rpc("vitrine_publicacoes_ativas",{p_cidade_id:"torres"});
       publications=Array.isArray(result)?result:[];
       loaded=true;
       render();
