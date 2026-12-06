@@ -2092,8 +2092,9 @@ registrarMetrica("visita_site",null,"index");
       const img=onlyImage(p.imagem_url);
       const digits=String(p.whatsapp_contato||"").replace(/\D/g,"");
       const whatsapp=digits.length===11?"55"+digits:digits.length===13&&digits.startsWith("55")?digits:"";
-      const link=whatsapp?"https://wa.me/"+whatsapp+"?text="+encodeURIComponent("Olá! Vi sua publicação no Busque Torres e gostaria de mais informações."):null;
-      return '<article class="bt-offers-card"><div class="bt-offers-picture">'+(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" alt="'+title+'">':'<span aria-hidden="true">★</span>')+'</div><div class="bt-offers-cardbody"><div class="bt-offers-kind">'+kind+'</div><h3>'+title+'</h3><div class="bt-offers-company">'+company+'</div><p>'+desc+'</p>'+(link?'<a class="bt-offers-contact" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Conversar no WhatsApp ↗</a>':'')+'</div></article>';
+      const companyId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.empresa_id||""))?p.empresa_id:"";
+      const link=whatsapp?"https://wa.me/"+whatsapp+"?text="+encodeURIComponent("Olá! Vi sua publicação no Busque Torres e gostaria de mais informações."):companyId?"empresa.html?id="+encodeURIComponent(companyId):null;
+      return '<article class="bt-offers-card"><div class="bt-offers-picture">'+(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" alt="'+title+'">':'<span aria-hidden="true">★</span>')+'</div><div class="bt-offers-cardbody"><div class="bt-offers-kind">'+kind+'</div><h3>'+title+'</h3><div class="bt-offers-company">'+company+'</div><p>'+desc+'</p>'+(link?'<a class="bt-offers-contact" href="'+esc(link)+'" '+(whatsapp?'target="_blank" rel="noopener noreferrer"':'')+'>'+(whatsapp?'Conversar no WhatsApp ↗':'Conhecer empresa ↗')+'</a>':'')+'</div></article>';
     }).join("");
   }
   async function load(){
