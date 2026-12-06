@@ -104,7 +104,7 @@ h1{font-size:clamp(1.75rem,5vw,2.6rem);margin:14px 0 9px;letter-spacing:-.04em}
    if(d.length>600)return status("Descrição muito longa.");
    if(!dataUrl)return status("Selecione uma imagem para sua publicação.");
    if(!terms.checked)return status("É necessário aceitar as políticas antes de enviar.");
-   if(!globalThis.BusqueAPI?.invokeFunction)return status("Não conseguimos conectar ao Busque Torres. Atualize a página e tente novamente.");
+   if(typeof BusqueAPI==="undefined"||typeof BusqueAPI.invokeFunction!=="function")return status("Não conseguimos conectar ao Busque Torres. Atualize a página e tente novamente.");
    sending=true;submit.disabled=true;submit.textContent="ENVIANDO PUBLICAÇÃO…";
    try{
      const result=await BusqueAPI.invokeFunction("enviar-oferta-gratis",{
