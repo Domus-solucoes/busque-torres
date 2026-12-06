@@ -442,6 +442,18 @@
 
 
     /* Vitrine OFERTAS: substitui o foguinho. Reutiliza a RPC de promocoes existentes. */
+    /* Abertura OFERTAS: véu preto fecha em direção à aba, apenas uma vez por sessão.
+       CSS puro, sem imagens e sem impedir cliques ou carregamento da página. */
+    .bt-offers-intro{display:none;position:fixed;inset:0;z-index:975;background:#0b0c0f;pointer-events:none;clip-path:inset(0 0 0 0);will-change:clip-path,opacity}
+    html.bt-offers-intro-ready .bt-offers-intro{display:block}
+    html.bt-offers-intro-ready.bt-offers-intro-go .bt-offers-intro{
+      clip-path:inset(36% 0 36% calc(100% - 50px) round 13px 0 0 13px);
+      opacity:0;
+      transition:clip-path .95s cubic-bezier(.64,0,.24,1),opacity .23s ease .76s;
+    }
+    html.bt-offers-intro-go .bt-offers-tab{animation:btOffersIntroTab 1.12s ease .65s 1 both}
+    @keyframes btOffersIntroTab{0%,65%{filter:brightness(1)}80%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+    @media(prefers-reduced-motion:reduce){.bt-offers-intro{display:none!important}html.bt-offers-intro-go .bt-offers-tab{animation:none!important}}
     .bt-offers-tab{position:fixed;right:0;top:44%;transform:translateY(-50%);z-index:970;display:flex;flex-direction:column;align-items:center;gap:9px;min-height:146px;padding:15px 9px;border:2px solid #ef4248;border-right:0;border-radius:13px 0 0 13px;background:#111216;color:#ff5559;font-size:.77rem;font-weight:950;letter-spacing:.12em;writing-mode:vertical-rl;cursor:pointer;box-shadow:0 8px 22px #0004;transition:opacity .2s,transform .2s}
     .bt-offers-tab:hover{background:#23242a;transform:translateY(-50%) translateX(-2px)}
     .bt-offers-tab .bt-offers-arrow{font-size:1.15rem;line-height:1;writing-mode:horizontal-tb}
@@ -1096,6 +1108,7 @@ body.bt-natal .search-wrap{display:block!important}
 @keyframes bt-new-appear{from{opacity:0}to{opacity:1}}
 </style></head>
 <body>
+<div class="bt-offers-intro" id="btOffersIntro" aria-hidden="true"></div>
 <!-- BUSQUE TORRES: METRICA FOGUINHO EDGE+RPC FALLBACK -->
 <header class="hero" id="top">
   <img class="hero-city-art" id="heroCityArt" src="assets/torres-hero.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
@@ -1375,6 +1388,14 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&loaded)autoPlay();});
 <footer class="site-footer"><div><b>Busque Torres</b><br>Tudo o que você procura em um só lugar.</div><div class="footer-instagram"><a class="instagram-link" href="https://www.instagram.com/busque_torres?stkn=MXQ0MTdkMGR6NmxnZw==" target="_blank" rel="noopener noreferrer" aria-label="Seguir o Busque Torres no Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@busque_torres</span></a></div><div class="access-counter"><button class="access-counter-btn" id="openAccessCounter" type="button">📊 Acessos do Busque Torres</button></div><nav aria-label="Links institucionais"><a href="contato.html">Contato</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a><a href="politica-comercial.html">Política Comercial</a><a href="politica-conteudo.html">Política de Conteúdo</a><a href="cadastro.html">Anuncie sua empresa</a><button type="button" id="footerOpenJobs">Anuncie sua vaga</button></nav><small>© 2026 Busque Torres · Desenvolvido por <b>DOMUS SISTEMAS</b></small></footer>
 <div class="access-overlay" id="accessOverlay" aria-hidden="true"><div class="access-modal" role="dialog" aria-modal="true" aria-labelledby="accessTitle"><div class="access-modal-head"><h3 id="accessTitle">Acessos do Busque Torres</h3><button class="access-modal-close" id="closeAccessCounter" type="button" aria-label="Fechar">×</button></div><p>Visualizações registradas na página inicial.</p><div class="access-stats"><div class="access-stat"><strong id="accessToday">—</strong><span>HOJE</span></div><div class="access-stat"><strong id="accessWeek">—</strong><span>7 DIAS</span></div><div class="access-stat"><strong id="accessMonth">—</strong><span>ESTE MÊS</span></div><div class="access-stat"><strong id="accessTotal">—</strong><span>GERAL</span></div></div><small class="access-note">Cada carregamento da página inicial é contabilizado nesta primeira versão.</small></div></div>
 
+<script>
+/* Ativa a intro somente na primeira abertura da sessão; sem execução em navegação reduzida. */
+try{
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('bt_ofertas_intro_v1')){
+    document.documentElement.classList.add('bt-offers-intro-ready');
+  }
+}catch(_){}
+</script>
 <script src="supabase-config.js"></script>
 <script src="js/busca-inteligente.js"></script>
 <script>
@@ -2119,6 +2140,20 @@ registrarMetrica("visita_site",null,"index");
     document.body.classList.toggle("bt-offers-open",isOpen);
     if(isOpen){close.focus();load()}else tab.focus();
   }
+  // A tela escura se recolhe até a guia OFERTAS; sem timers recorrentes.
+  (function runIntro(){
+    const root=document.documentElement,veil=document.getElementById("btOffersIntro");
+    if(!veil||!root.classList.contains("bt-offers-intro-ready"))return;
+    try{sessionStorage.setItem("bt_ofertas_intro_v1","1")}catch(_){}
+    const clear=()=>{
+      root.classList.remove("bt-offers-intro-ready","bt-offers-intro-go");
+      veil.remove();
+    };
+    veil.addEventListener("transitionend",e=>{if(e.propertyName==="clip-path")clear()},{once:true});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add("bt-offers-intro-go")));
+    // Segurança caso navegador não dispare transitionend.
+    setTimeout(clear,1550);
+  })();
   tab.addEventListener("click",()=>toggle(true));
   close.addEventListener("click",()=>toggle(false));
   shade.addEventListener("click",()=>toggle(false));
