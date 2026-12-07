@@ -475,6 +475,22 @@
     .bt-offers-card{display:flex;gap:11px;padding:10px;background:white;border:1px solid #e0e6ec;border-radius:15px;min-height:123px;box-shadow:0 3px 10px #0c23360b}
     .bt-offers-picture{width:105px;min-width:105px;min-height:103px;align-self:stretch;border-radius:11px;background:#e9f0f6;display:flex;justify-content:center;align-items:center;overflow:hidden}
     .bt-offers-picture img{width:100%;height:100%;object-fit:contain}
+    .bt-offers-picture.bt-offers-enlarge{border:0;padding:0;cursor:zoom-in}
+    .bt-offers-enlarge:focus-visible{outline:3px solid #efc96c;outline-offset:2px}
+    .bt-offers-lightbox[hidden]{display:none!important}
+    .bt-offers-lightbox{position:fixed;inset:0;z-index:1200;background:rgba(2,12,23,.93);display:flex;align-items:center;justify-content:center;padding:14px}
+    .bt-offers-lightbox-box{width:min(660px,100%);max-height:calc(100dvh - 28px);min-height:0;display:flex;flex-direction:column;background:#fff;color:#152b42;border-radius:15px;overflow:hidden;box-shadow:0 10px 55px #0009}
+    .bt-offers-lightbox-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#10273f;color:#fff}
+    .bt-offers-lightbox-top strong{font-size:.88rem}
+    .bt-offers-lightbox-close{flex:0 0 auto;border:1px solid #ffffff55;border-radius:9px;background:#ffffff1c;color:white;font-size:1.5rem;width:38px;height:38px;cursor:pointer}
+    .bt-offers-lightbox-body{padding:12px 14px 18px;overflow-y:auto;overscroll-behavior:contain}
+    .bt-offers-lightbox-image{display:block;width:100%;max-height:59dvh;object-fit:contain;background:#f2f5f8;border-radius:9px}
+    .bt-offers-lightbox-body h3{font-size:1.13rem;margin:13px 0 5px;overflow-wrap:anywhere}
+    .bt-offers-lightbox-company{font-size:.82rem;font-weight:800;color:#536a7f}
+    .bt-offers-lightbox-description{line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;font-size:.85rem;color:#465a6f}
+    .bt-offers-lightbox-link{display:inline-block;margin-top:6px;padding:10px 14px;border-radius:9px;background:#0d608f;color:white;text-decoration:none;font-size:.85rem;font-weight:850}
+    @media(max-width:640px){.bt-offers-lightbox{padding:10px}.bt-offers-lightbox-box{max-height:calc(100dvh - 20px)}.bt-offers-lightbox-image{max-height:55dvh}}
+
     .bt-offers-picture span{font-size:2rem;color:#52708a}
     .bt-offers-cardbody{min-width:0;flex:1}
     .bt-offers-kind{color:#d3313a;font-size:.63rem;letter-spacing:.05em;font-weight:950;text-transform:uppercase}
@@ -1385,6 +1401,13 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&loaded)autoPlay();});
   <div class="bt-offers-bottom"><p>Grátis para empresas ativas do Busque Torres. Mostre suas promoções, trabalhos e novidades por 1 ou 3 dias, após aprovação.</p><a href="promocao-do-dia.html">PUBLICAR NA VITRINE GRÁTIS</a></div>
 </aside>
 
+<div class="bt-offers-lightbox" id="btOffersLightbox" role="dialog" aria-modal="true" aria-label="Detalhes da oferta" hidden>
+  <div class="bt-offers-lightbox-box">
+    <div class="bt-offers-lightbox-top"><strong>OFERTAS · DETALHES</strong><button class="bt-offers-lightbox-close" type="button" id="btOffersLightboxClose" aria-label="Fechar banner ampliado">×</button></div>
+    <div class="bt-offers-lightbox-body" id="btOffersLightboxContent"></div>
+  </div>
+</div>
+
 <footer class="site-footer"><div><b>Busque Torres</b><br>Tudo o que você procura em um só lugar.</div><div class="footer-instagram"><a class="instagram-link" href="https://www.instagram.com/busque_torres?stkn=MXQ0MTdkMGR6NmxnZw==" target="_blank" rel="noopener noreferrer" aria-label="Seguir o Busque Torres no Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@busque_torres</span></a></div><div class="access-counter"><button class="access-counter-btn" id="openAccessCounter" type="button">📊 Acessos do Busque Torres</button></div><nav aria-label="Links institucionais"><a href="contato.html">Contato</a><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a><a href="politica-comercial.html">Política Comercial</a><a href="politica-conteudo.html">Política de Conteúdo</a><a href="cadastro.html">Anuncie sua empresa</a><button type="button" id="footerOpenJobs">Anuncie sua vaga</button></nav><small>© 2026 Busque Torres · Desenvolvido por <b>DOMUS SISTEMAS</b></small></footer>
 <div class="access-overlay" id="accessOverlay" aria-hidden="true"><div class="access-modal" role="dialog" aria-modal="true" aria-labelledby="accessTitle"><div class="access-modal-head"><h3 id="accessTitle">Acessos do Busque Torres</h3><button class="access-modal-close" id="closeAccessCounter" type="button" aria-label="Fechar">×</button></div><p>Visualizações registradas na página inicial.</p><div class="access-stats"><div class="access-stat"><strong id="accessToday">—</strong><span>HOJE</span></div><div class="access-stat"><strong id="accessWeek">—</strong><span>7 DIAS</span></div><div class="access-stat"><strong id="accessMonth">—</strong><span>ESTE MÊS</span></div><div class="access-stat"><strong id="accessTotal">—</strong><span>GERAL</span></div></div><small class="access-note">Cada carregamento da página inicial é contabilizado nesta primeira versão.</small></div></div>
 
@@ -2094,7 +2117,10 @@ registrarMetrica("visita_site",null,"index");
         shade=document.getElementById("btOffersShade"),
         close=document.getElementById("btOffersClose"),
         list=document.getElementById("btOffersList"),
-        filters=document.getElementById("btOffersFilters");
+        filters=document.getElementById("btOffersFilters"),
+        lightbox=document.getElementById("btOffersLightbox"),
+        lightboxClose=document.getElementById("btOffersLightboxClose"),
+        lightboxContent=document.getElementById("btOffersLightboxContent");
   if(!tab||!drawer||!shade||!close||!list||!filters)return;
   let publications=[],filter="todas",loaded=false,loading=false;
   const esc=s=>String(s??"").replace(/[&<>'"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
@@ -2115,7 +2141,7 @@ registrarMetrica("visita_site",null,"index");
       const whatsapp=digits.length===11?"55"+digits:digits.length===13&&digits.startsWith("55")?digits:"";
       const companyId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.empresa_id||""))?p.empresa_id:"";
       const link=whatsapp?"https://wa.me/"+whatsapp+"?text="+encodeURIComponent("Olá! Vi sua publicação no Busque Torres e gostaria de mais informações."):companyId?"empresa.html?id="+encodeURIComponent(companyId):null;
-      return '<article class="bt-offers-card"><div class="bt-offers-picture">'+(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" alt="'+title+'">':'<span aria-hidden="true">★</span>')+'</div><div class="bt-offers-cardbody"><div class="bt-offers-kind">'+kind+'</div><h3>'+title+'</h3><div class="bt-offers-company">'+company+'</div><p>'+desc+'</p>'+(link?'<a class="bt-offers-contact" href="'+esc(link)+'" '+(whatsapp?'target="_blank" rel="noopener noreferrer"':'')+'>'+(whatsapp?'Conversar no WhatsApp ↗':'Conhecer empresa ↗')+'</a>':'')+'</div></article>';
+      return '<article class="bt-offers-card">'+(img?'<button type="button" class="bt-offers-picture bt-offers-enlarge" data-offer-id="'+esc(p.id)+'" aria-label="Ver banner ampliado de '+title+'"><img src="'+esc(img)+'" loading="lazy" decoding="async" alt="'+title+'"></button>':'<div class="bt-offers-picture"><span aria-hidden="true">★</span></div>')+'<div class="bt-offers-cardbody"><div class="bt-offers-kind">'+kind+'</div><h3>'+title+'</h3><div class="bt-offers-company">'+company+'</div><p>'+desc+'</p>'+(link?'<a class="bt-offers-contact" href="'+esc(link)+'" '+(whatsapp?'target="_blank" rel="noopener noreferrer"':'')+'>'+(whatsapp?'Conversar no WhatsApp ↗':'Conhecer empresa ↗')+'</a>':'')+'</div></article>';
     }).join("");
   }
   async function load(){
@@ -2133,6 +2159,7 @@ registrarMetrica("visita_site",null,"index");
     }finally{loading=false}
   }
   function toggle(isOpen){
+    if(!isOpen&&lightbox&&!lightbox.hidden)closeOfferImage();
     drawer.classList.toggle("is-open",isOpen);
     drawer.setAttribute("aria-hidden",String(!isOpen));
     tab.setAttribute("aria-expanded",String(isOpen));
@@ -2154,6 +2181,41 @@ registrarMetrica("visita_site",null,"index");
     // Segurança caso navegador não dispare transitionend.
     setTimeout(clear,1550);
   })();
+  // Banner em tamanho grande, sem sair da página ou carregar biblioteca externa.
+  let lastOfferTrigger=null;
+  function closeOfferImage(){
+    if(lightbox.hidden)return;
+    lightbox.hidden=true;
+    lightboxContent.replaceChildren();
+    if(lastOfferTrigger?.isConnected)lastOfferTrigger.focus();
+    lastOfferTrigger=null;
+  }
+  function openOfferImage(p,trigger){
+    const imageUrl=onlyImage(p.imagem_url);
+    if(!imageUrl)return;
+    lastOfferTrigger=trigger;
+    const companyId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.empresa_id||""))?p.empresa_id:"";
+    lightboxContent.innerHTML='<img class="bt-offers-lightbox-image" src="'+esc(imageUrl)+'" alt="'+esc(p.titulo||"Banner da oferta")+'"><h3>'+esc(p.titulo||"Oferta")+'</h3><div class="bt-offers-lightbox-company">'+esc(p.empresa_nome||"Empresa cadastrada")+'</div>'+(p.descricao?'<p class="bt-offers-lightbox-description">'+esc(p.descricao)+'</p>':'')+(companyId?'<a class="bt-offers-lightbox-link" href="empresa.html?id='+encodeURIComponent(companyId)+'">Conhecer empresa ↗</a>':'');
+    lightbox.hidden=false;lightboxClose.focus();
+  }
+  list.addEventListener("click",e=>{
+    const button=e.target.closest("button.bt-offers-enlarge[data-offer-id]");
+    if(!button)return;
+    const offer=publications.find(p=>String(p.id)===button.dataset.offerId);
+    if(offer)openOfferImage(offer,button);
+  });
+  lightboxClose.addEventListener("click",closeOfferImage);
+  lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeOfferImage()});
+  document.addEventListener("keydown",e=>{
+    if(lightbox.hidden)return;
+    if(e.key==="Escape"){e.stopImmediatePropagation();closeOfferImage();return}
+    if(e.key==="Tab"){
+      const controls=[...lightbox.querySelectorAll("button,a[href]")].filter(x=>x.getClientRects().length>0);
+      if(!controls.length)return;
+      if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls[controls.length-1].focus()}
+      else if(!e.shiftKey&&document.activeElement===controls[controls.length-1]){e.preventDefault();controls[0].focus()}
+    }
+  });
   tab.addEventListener("click",()=>toggle(true));
   close.addEventListener("click",()=>toggle(false));
   shade.addEventListener("click",()=>toggle(false));
