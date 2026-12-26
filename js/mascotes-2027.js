@@ -100,6 +100,81 @@ function mainSVG(kind,caption,animal,index,accent,symbol,variant,year){
  const sub=night?'<text x="300" y="304" text-anchor="middle" fill="#ffe8ae" font-family="Arial,sans-serif" font-size="14" font-weight="700">Que venha um ano incrível!</text>':'';
  return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 350" role="img" aria-label="'+escape(animal+" · "+caption)+'">'+scenery(kind,v)+brand+title+prop+move+sub+'</svg>';
 }
+
+/* Reveillon: oito historias visuais, sem novos downloads ou loops. */
+const NY_SCENES=[
+ ["capi-fogos","Uma virada iluminada!", "#071831","#354c7a","-145 20;0 0;0 -25;0 0;0 0","0;-9;9;-4;0",300,195],
+ ["capi-relogio","Contagem regressiva!", "#102e45","#39747b","0 10;0 10;0 -32;0 0;0 0","-7;-7;7;-2;0",236,195],
+ ["capi-confete","Que venha a alegria!", "#431e4d","#ad5275","0 0;-33 -12;30 -22;-18 -6;0 0","0;-15;15;-10;0",300,195],
+ ["capi-baloes","Novos sonhos, novos caminhos!", "#2e3657","#8073a1","-85 18;-32 -28;18 -39;30 -12;0 0","-8;4;-5;5;0",294,195],
+ ["lobo-surf","Onda de boas energias!", "#073b51","#20859a","-130 24;-50 -12;48 -18;12 5;0 0","-14;11;-12;5;0",300,191],
+ ["lobo-danca","Vamos celebrar!", "#281744","#654795","0 0;28 -22;-27 -22;24 -8;0 0","0;17;-17;12;0",300,195],
+ ["lobo-estrelas","Um ano cheio de luz!", "#082b52","#53649b","0 15;0 -5;0 -23;0 0;0 0","0;-5;8;-4;0",300,200],
+ ["lobo-brinde","Saúde e felicidade!", "#3c3228","#917245","130 10;22 0;-12 -9;0 0;0 0","8;-6;2;-4;0",247,195]
+];
+function nyScene(animal,v){return NY_SCENES[(animal==="lobo"?4:0)+v%4]}
+function nyBackdrop(scene){return "linear-gradient(180deg,"+scene[2]+" 0%,"+scene[3]+" 100%)"}
+function nyMotion(type,values,dur= DURATION,begin=0){
+ const n=values.split(";").length;
+ return '<animateTransform attributeName="transform" type="'+type+'" values="'+values+'" keyTimes="'+Array.from({length:n},(_,i)=>(i/(n-1)).toFixed(4)).join(";")+'" calcMode="spline" keySplines="'+Array(n-1).fill(".25 .45 .35 1").join(";")+'" dur="'+dur+'s" begin="'+begin+'s" fill="freeze"/>';
+}
+function nyStar(x,y,r,color,delay){
+ return '<g transform="translate('+x+' '+y+')"><g><path d="M0 '+(-r)+'Q2 -2 '+r+' 0Q2 2 0 '+r+'Q-2 2 '+(-r)+' 0Q-2 -2 0 '+(-r)+'Z" fill="'+color+'"/>'+nyMotion("scale",".25;1.15;.75",1.2,delay)+'</g></g>';
+}
+function nyConfetti(){
+ return Array.from({length:24},(_,i)=>{
+  const x=36+(i*89)%525,y=100+(i*43)%150,c=["#f9cd73","#ffa8c1","#91e2e0","#fff1bd"][i%4];
+  return '<g transform="translate('+x+' '+y+')"><g><rect x="-3" y="-5" width="6" height="10" rx="2" fill="'+c+'"/>'+nyMotion("translate","0 -72;"+(i%2?16:-16)+" -29;0 18",2.1,.12+i%4*.1)+'</g></g>';
+ }).join("");
+}
+function nyBalloons(){
+ return [[117,156,"#f6c76f"],[155,118,"#f4a2bd"],[474,135,"#9ee4df"],[512,169,"#d8bcff"]].map(([x,y,c],i)=>'<g transform="translate('+x+' '+y+')"><g><path d="M0 34q18 24 -4 52" fill="none" stroke="#fff5db" stroke-width="2" stroke-opacity=".8"/><ellipse rx="27" ry="36" fill="'+c+'" stroke="#fff5dc" stroke-width="1.3"/><ellipse cx="-11" cy="-13" rx="6" ry="12" fill="#fff" opacity=".35"/><path d="M0 33l-6 9h12z" fill="'+c+'"/>'+nyMotion("translate","0 48;"+(i%2?9:-9)+" -18;0 -8",2.45,.1+i*.07)+'</g></g>').join("");
+}
+function nyClock(){
+ const ticks=Array.from({length:12},(_,i)=>'<path d="M0 -48v8" stroke="#855b38" stroke-width="'+(i%3?2:4)+'" transform="rotate('+(i*30)+')"/>').join("");
+ return '<g transform="translate(460 180)"><circle r="68" fill="#12323e" stroke="#f4ca7f" stroke-width="4"/><circle r="56" fill="#ffecd0"/>'+ticks+'<text y="-27" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#6b4935">12</text><path d="M0 7V-30" stroke="#4c3740" stroke-width="5" stroke-linecap="round"/><g><path d="M0 8V-43" stroke="#c35b54" stroke-width="3" stroke-linecap="round"/>'+nyMotion("rotate","-90;-60;-30;0",2.1)+'</g><circle r="5" fill="#c35b54"/><text y="89" text-anchor="middle" fill="#fff4d0" font-family="Arial" font-weight="bold" font-size="15">00:00</text></g>';
+}
+function nyGlasses(){
+ return '<g transform="translate(439 178)"><g transform="translate(-25 0)"><g><path d="M-17 -32h34l-4 37q-4 17-13 17t-13-17z" fill="#fff5da" fill-opacity=".28" stroke="#fff1c1" stroke-width="2"/><path d="M-12 -5h24l-2 12Q0 26 -10 7Z" fill="#e6ac56"/><path d="M0 22v26m-14 0h28" stroke="#fff1c1" stroke-width="3" stroke-linecap="round"/>'+nyMotion("rotate","-18;15;-8;0",2.3)+'</g></g><g transform="translate(33 0)"><g><path d="M-17 -32h34l-4 37q-4 17-13 17t-13-17z" fill="#fff5da" fill-opacity=".28" stroke="#fff1c1" stroke-width="2"/><path d="M-12 -5h24l-2 12Q0 26 -10 7Z" fill="#e6ac56"/><path d="M0 22v26m-14 0h28" stroke="#fff1c1" stroke-width="3" stroke-linecap="round"/>'+nyMotion("rotate","18;-15;8;0",2.3)+'</g></g></g>';
+}
+function newYearSVG(caption,animal,variant){
+ const scene=nyScene(animal,variant),[id,sub,top,bottom,travel,turn,x,y]=scene;
+ let deco='',ground='',overlay='',accessory='';
+ const stars=(color,n=14)=>Array.from({length:n},(_,i)=>nyStar(24+(i*93)%550,95+(i*47)%160,3+(i%3)*2,color,i%4*.18)).join("");
+ if(id==="capi-fogos"){
+  deco=fireworks(107,137,"#ffd279",.08,1.3)+fireworks(491,141,"#f7b3b7",.52,1.3)+fireworks(430,95,"#b6e6ff",1.05,.7);
+  ground='<path d="M0 277Q100 238 190 268T390 262T600 258V350H0Z" fill="#101d37" opacity=".7"/>';
+ }else if(id==="capi-relogio"){
+  deco=stars("#a9efe1",9)+nyClock()+nyStar(118,162,19,"#ffe2a1",1.4);
+  ground='<path d="M0 269H600V350H0Z" fill="#12343f" opacity=".65"/>';
+ }else if(id==="capi-confete"){
+  deco=nyConfetti()+'<path d="M25 103Q150 165 245 92M360 92Q490 165 575 103" fill="none" stroke="#f9d8b0" stroke-width="3" stroke-dasharray="5 7"/>';
+  ground='<ellipse cx="300" cy="279" rx="190" ry="24" fill="#f5a6c4" opacity=".23"/>';
+  accessory='<path d="M-40 -55l-9-48 45 25z" fill="#f6c56c" stroke="#fbeacd" stroke-width="2"/><circle cx="-49" cy="-103" r="5" fill="#fff0d0"/><path d="M-43 -79l26 -1" stroke="#dd658f" stroke-width="5"/>';
+ }else if(id==="capi-baloes"){
+  deco=nyBalloons()+stars("#f7e0fd",8);
+  ground='<path d="M0 280Q160 257 300 280T600 271" stroke="#e9cef8" stroke-opacity=".45" fill="none" stroke-width="2"/>';
+ }else if(id==="lobo-surf"){
+  deco='<circle cx="480" cy="138" r="37" fill="#f8db9a" opacity=".85"/><path d="M0 224Q70 200 137 229T276 229T415 227T600 213V350H0Z" fill="#1e788b"/><path d="M0 245Q69 216 138 245T276 245T414 245T600 239" fill="none" stroke="#b9f1ee" stroke-width="4" opacity=".75"/>';
+  ground='<path d="M-80 290Q-5 245 70 290T220 290T370 290T520 290T670 290V350H-80Z" fill="#235e70" opacity=".98"/>';
+  overlay='<g><path d="M0 295Q75 281 150 295T300 295T450 295T600 295" fill="none" stroke="#e5fff5" stroke-width="3" opacity=".8"/>'+nyMotion("translate","-45 0;0 0;45 0",2.85)+'</g>';
+  accessory='<ellipse cx="0" cy="97" rx="111" ry="11" fill="#ffce71" stroke="#fff1c4" stroke-width="3"/><path d="M-75 97H75" stroke="#f08c75" stroke-width="4"/>';
+ }else if(id==="lobo-danca"){
+  deco='<path d="M108 76L45 276H210Z" fill="#fa9ac9" opacity=".15"/><path d="M493 76L390 276H555Z" fill="#94dffa" opacity=".15"/><g transform="translate(123 139)"><g fill="#ffc9e6"><circle cx="-9" cy="16" r="11"/><path d="M0 16v-40l25-8v35h-6v-27L0-20Z"/><circle cx="18" cy="3" r="9"/>'+nyMotion("translate","0 15;0 -12;0 15;0 0",2.5)+'</g></g><g transform="translate(482 159)"><g fill="#9de7f2"><circle cx="-10" cy="18" r="12"/><path d="M0 15v-45l25 11v8L0-21Z"/>'+nyMotion("rotate","-18;15;-15;0",2.5)+'</g></g>';
+  ground='<ellipse cx="300" cy="281" rx="215" ry="26" fill="#b9a0ee" opacity=".35"/><path d="M140 280h320M200 264l-30 33m230-33 30 33" stroke="#e9c8ff" opacity=".4" stroke-width="2"/>';
+ }else if(id==="lobo-estrelas"){
+  deco=stars("#ffdc83",22)+'<g transform="translate(465 150)"><g><path d="M-98 32L-27 4L-65 35L-23 14Z" fill="#f9cc78" opacity=".7"/><path d="M0 -28L8 -8L30 0L8 8L0 28L-8 8L-30 0L-8 -8Z" fill="#ffecb1"/>'+nyMotion("translate","62 -55;-32 28;-12 8;0 0",2.35)+'</g></g>';
+  ground='<path d="M0 282Q145 245 300 281T600 274V350H0Z" fill="#23345d" opacity=".75"/>';
+ }else{
+  deco=nyGlasses()+stars("#ffe5a4",12)+nyStar(443,119,16,"#fff1bc",1.2);
+  ground='<path d="M0 269H600V350H0Z" fill="#493e33" opacity=".6"/><path d="M0 270H600" stroke="#e8c27d" stroke-width="2" opacity=".55"/>';
+ }
+ const pet='<g transform="translate('+x+' '+y+')"><g>'+nyMotion("translate",travel)+'<g>'+nyMotion("rotate",turn)+'<g transform="scale(1.02)">'+(id==="lobo-surf"?accessory:"")+body(animal,variant)+(id!=="lobo-surf"?accessory:"")+'</g></g></g></g>';
+ const brand='<text x="300" y="22" text-anchor="middle" fill="#fff4d4" font-family="Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="2.5">BUSQUE <tspan fill="#f3bd5b">TORRES</tspan></text>';
+ const title='<text x="300" y="67" text-anchor="middle" fill="#fff7e6" stroke="'+top+'" stroke-width="1" paint-order="stroke" font-family="Arial,sans-serif" font-size="42" font-weight="900">'+escape(caption)+'</text>';
+ return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 350" role="img" data-scene="'+id+'" aria-label="'+escape(animal+" · "+caption+" "+sub)+'">'+artDefs("celebration")+'<ellipse cx="300" cy="190" rx="180" ry="155" fill="url(#btGlow)"/>'+deco+ground+pet+overlay+brand+title+'<text x="300" y="315" text-anchor="middle" fill="#fff0c9" stroke="'+top+'" stroke-width="1.2" paint-order="stroke" font-family="Arial,sans-serif" font-size="16" font-weight="700">'+escape(sub)+'</text></svg>';
+}
+
 function localCalendar(date){
  const a=[["2026-12-26","2027-01-01","reveillon"],["2027-01-30","2027-02-02","navegantes"],["2027-02-03","2027-02-09","carnaval"],["2027-03-05","2027-03-08","mulher"],["2027-03-21","2027-03-28","pascoa"],["2027-04-17","2027-04-19","povos-indigenas"],["2027-04-21","2027-04-25","balonismo"],["2027-05-01","2027-05-01","trabalhador"],["2027-05-03","2027-05-09","maes"],["2027-05-17","2027-05-21","torres"],["2027-06-05","2027-06-05","meio-ambiente"],["2027-06-06","2027-06-12","namorados"],["2027-06-18","2027-06-24","sao-joao"],["2027-07-20","2027-07-20","amigo"],["2027-08-02","2027-08-08","pais"],["2027-08-22","2027-08-22","folclore"],["2027-09-07","2027-09-07","independencia"],["2027-09-13","2027-09-20","farroupilha"],["2027-09-21","2027-09-23","primavera"],["2027-10-05","2027-10-12","criancas"],["2027-10-29","2027-10-31","halloween"],["2027-11-20","2027-11-20","consciencia-negra"],["2027-11-26","2027-11-26","black-friday"],["2027-12-01","2027-12-25","natal-2027"],["2027-12-26","2028-01-01","reveillon-2028"]];
  const matching=a.filter(x=>date>=x[0]&&date<=x[1]);return matching.length?matching[matching.length-1][2]:null;
@@ -141,12 +216,13 @@ function render(campaign){
  let kind,caption,symbol;
  if(event){[caption,kind,symbol]=event}
  else {const month=PREVIEW?Math.max(1,Math.min(12,Number(PREVIEW.month)||1)):Number(TODAY.slice(5,7));kind=SEASONS[month-1];caption=THEMES[choice.theme];symbol=ICONS[choice.theme]}
- const art=mainSVG(kind,caption,choice.animal,choice.theme,null,symbol,choice.variant);
+ const isNY=campaign==="reveillon"||campaign==="reveillon-2028";
+ const art=isNY?newYearSVG(caption,choice.animal,choice.variant):mainSVG(kind,caption,choice.animal,choice.theme,null,symbol,choice.variant);
  stage.hidden=false;
  document.body.classList.add("bt-natal");
  stage.setAttribute("aria-label",choice.animal==="capi"?"Animação da capivara do Busque Torres":"Animação do lobo-marinho do Busque Torres");
  stage.innerHTML='<div class="bt-dynamic-mascot" style="position:absolute;inset:0;width:100%;height:100%">'+art+'</div><button type="button" class="bt-replay" aria-label="Reproduzir animação">↻ Animar</button>';
- stage.style.cssText="position:absolute;inset:0;overflow:hidden;background:"+backdrop(kind)+";";
+ stage.style.cssText="position:absolute;inset:0;overflow:hidden;background:"+(isNY?nyBackdrop(nyScene(choice.animal,choice.variant)):backdrop(kind))+";";
  const svg=stage.querySelector("svg");
  svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
  stage.querySelector(".bt-replay").addEventListener("click",()=>{try{svg.setCurrentTime(0);svg.unpauseAnimations()}catch{}});
