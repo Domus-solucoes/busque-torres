@@ -14,43 +14,91 @@ reveillon:["Feliz 2027!","celebration","✦"],"navegantes":["Homenagem ao mar","
 const SEASONS=["sea","sea","flowers","nature","flowers","city","city","nature","nature","flowers","city","celebration"];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&apos;"}[c]));
 const svgNS="http://www.w3.org/2000/svg";
-function bg(kind){
- const colors={sea:["#b4e0f2","#4d9cbd","#eed6a2"],nature:["#c9e8c3","#589c84","#9fc986"],flowers:["#f7dbe4","#b8d9bc","#d9e8b4"],city:["#d8e9f2","#87afc1","#c7ced0"],celebration:["#263a68","#546aa3","#7e8db5"]}[kind]||["#c7e0f2","#7ab6cb","#e9d6b0"];
- const night=kind==="celebration";
- let scene='<defs><linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+(night?"#7d8fc3":"#fff7e6")+'"/></linearGradient></defs><rect width="600" height="350" fill="url(#btSky)"/>';
- if(!night)scene+='<circle cx="502" cy="59" r="33" fill="#ffe8ac"/><path d="M50 82q17-23 43 0q28-31 56 0zM403 91q17-23 43 0q28-31 56 0z" fill="#fff" opacity=".8"/>';
- else scene+='<circle cx="510" cy="55" r="29" fill="#f9e4ac"/>';
- if(kind==="sea")scene+='<path d="M0 196Q85 172 170 196T340 193T600 190V350H0Z" fill="#68b6ca"/><path d="M0 235Q115 213 230 235T450 228T600 233V350H0Z" fill="#c5edf0" opacity=".65"/><path d="M0 285Q150 250 300 288T600 276V350H0Z" fill="#efd9a8"/><path d="M50 194l36-78 39 77z" fill="#6e9985" opacity=".7"/><path d="M65 193L103 84l55 107z" fill="#6b908a" opacity=".7"/>';
- else if(kind==="nature"||kind==="flowers")scene+='<path d="M0 238Q160 193 340 232T600 216V350H0Z" fill="'+colors[1]+'"/><path d="M0 295Q150 249 300 300T600 270V350H0Z" fill="'+colors[2]+'"/><g fill="#548b6c"><circle cx="60" cy="205" r="43"/><circle cx="505" cy="200" r="50"/></g><g fill="#82664f"><rect x="54" y="195" width="12" height="90" rx="4"/><rect x="500" y="197" width="12" height="86" rx="4"/></g>';
- else if(kind==="city")scene+='<path d="M0 226V150h75v-33h77v110h65v-77h83v76h52v-95h90v95h78v-80h80v204H0Z" fill="#8daeba"/><g fill="#e8f7ff"><rect x="28" y="169" width="18" height="24"/><rect x="100" y="147" width="19" height="23"/><rect x="260" y="168" width="17" height="21"/><rect x="396" y="157" width="17" height="22"/><rect x="549" y="165" width="21" height="23"/></g><path d="M0 282h600v68H0Z" fill="#c9dadb"/>';
- else scene+='<path d="M0 284Q150 253 300 284T600 275V350H0Z" fill="#c5b9d5" opacity=".6"/><g fill="#ffdf96"><path d="M70 58l7 16 16 7-16 6-7 16-6-16-17-6 17-7zM495 123l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></g>';
- return scene;
+// Scenes remain a single lightweight inline SVG. Every animation finishes, with no timers or looping.
+const DURATION=2.85;
+const palettes={
+ sea:["#153c65","#5399b5","#a2e6ef","#f1d9ad"],
+ nature:["#163d36","#538b65","#b1d7a6","#90ba86"],
+ flowers:["#53394e","#997597","#efd3dd","#c1dba3"],
+ city:["#12354f","#447a99","#b4dbe5","#b4c4cf"],
+ celebration:["#071831","#162e57","#485d91","#dec5a2"]
+};
+function backdrop(kind){const c=palettes[kind]||palettes.sea;return 'linear-gradient(180deg,'+c[0]+' 0%,'+c[1]+' 66%,'+c[2]+' 100%)'}
+function artDefs(kind){
+ return '<defs>'+
+ '<linearGradient id="btFur" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#e0ab71"/><stop offset="1" stop-color="#8e5836"/></linearGradient>'+
+ '<linearGradient id="btFace" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#efbd85"/><stop offset="1" stop-color="#b8794e"/></linearGradient>'+
+ '<linearGradient id="btSeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5cbd0"/><stop offset=".5" stop-color="#7c9da9"/><stop offset="1" stop-color="#385c6c"/></linearGradient>'+
+ '<linearGradient id="btSealFace" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#d5e0df"/><stop offset="1" stop-color="#8daeb7"/></linearGradient>'+
+ '<linearGradient id="btMuzzle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4e4ca"/><stop offset="1" stop-color="#cdb89c"/></linearGradient>'+
+ '<radialGradient id="btGlow"><stop stop-color="#f8d986" stop-opacity=".23"/><stop offset="1" stop-color="#f8d986" stop-opacity="0"/></radialGradient>'+
+ '</defs>';
 }
-function body(animal){
- const cap=animal==="capi",outline=cap?"#805a3c":"#647f88",main=cap?"#bb895b":"#95acb6",head=cap?"#d6a675":"#c4d3d5",belly=cap?"#e3bd8c":"#e5eae6";
- let content='<g fill="'+main+'" stroke="'+outline+'" stroke-width="2.2"><ellipse cy="59" rx="55" ry="60"/><ellipse cx="-35" cy="109" rx="22" ry="10"/><ellipse cx="35" cy="109" rx="22" ry="10"/></g><ellipse cy="72" rx="37" ry="40" fill="'+belly+'"/>';
- if(cap)content+='<ellipse cx="-43" cy="-53" rx="13" ry="15" fill="#a37146"/><ellipse cx="43" cy="-53" rx="13" ry="15" fill="#a37146"/>';
- content+='<ellipse cy="-20" rx="59" ry="53" fill="'+head+'" stroke="'+outline+'" stroke-width="2.5"/><ellipse cy="13" rx="33" ry="23" fill="'+(cap?"#bb895b":"#f5ecdf")+'"/><g fill="#392d29"><ellipse cx="-31" cy="-27" rx="8" ry="10"/><ellipse cx="31" cy="-27" rx="8" ry="10"/></g><g fill="#fff"><circle cx="-28" cy="-30" r="3"/><circle cx="34" cy="-30" r="3"/></g><g fill="#eda99e"><ellipse cx="-43" cy="-7" rx="9" ry="5"/><ellipse cx="43" cy="-7" rx="9" ry="5"/></g><path d="M-13 20Q0 33 13 20" stroke="'+outline+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
- if(!cap)content+='<path d="M-1 7l-8-6 18 0z" fill="#48606b"/><g stroke="#71838b" stroke-width="2" fill="none"><path d="M-31 17l-25-6m25 12l-25 4m87-10l25-6m-25 12l25 4"/></g>';
- content+='<g fill="#372a28"><ellipse cx="-31" cy="-27" rx="9" ry="1.5"><animate attributeName="ry" values="1.5;1.5;10;1.5;1.5;10;1.5" keyTimes="0;.35;.38;.41;.78;.81;1" dur="5.6s" fill="freeze"/></ellipse><ellipse cx="31" cy="-27" rx="9" ry="1.5"><animate attributeName="ry" values="1.5;1.5;10;1.5;1.5;10;1.5" keyTimes="0;.35;.38;.41;.78;.81;1" dur="5.6s" fill="freeze"/></ellipse></g>';
- const arm=(x,dir)=>'<g transform="translate('+x+' 43)"><g><path d="M0 0Q'+(dir*24)+' 12 '+(dir*21)+' 50Q'+(dir*4)+' 58 '+(-dir*9)+' 22Z" fill="'+main+'" stroke="'+outline+'" stroke-width="2"/><animateTransform attributeName="transform" type="rotate" values="0;'+(dir*28)+';'+(-dir*18)+';'+(dir*23)+';0" begin="1.8s" dur="3.2s" fill="freeze"/></g></g>';
- return content+arm(-52,-1)+arm(52,1);
+function fireworks(x,y,color,delay,scale){
+ const rays=Array.from({length:12},(_,i)=>{
+  const a=i*Math.PI/6,r=i%2?29:42;
+  return '<path d="M'+(Math.cos(a)*13).toFixed(1)+' '+(Math.sin(a)*13).toFixed(1)+'L'+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)+'" stroke="'+color+'" stroke-width="'+(i%2?2:3)+'" stroke-linecap="round"/><circle cx="'+(Math.cos(a)*(r+7)).toFixed(1)+'" cy="'+(Math.sin(a)*(r+7)).toFixed(1)+'" r="2" fill="'+color+'"/>';
+ }).join("");
+ return '<g transform="translate('+x+' '+y+') scale('+scale+')"><g opacity=".35">'+rays+'</g><g opacity="0">'+rays+'<animate attributeName="opacity" values="0;1;.65;0" keyTimes="0;.2;.55;1" dur="1.1s" begin="'+delay+'s" fill="freeze"/><animateTransform attributeName="transform" type="scale" values=".15;1.1;1.3" keyTimes="0;.4;1" dur="1.1s" begin="'+delay+'s" fill="freeze"/></g></g>';
+}
+function scenery(kind,variant){
+ const c=palettes[kind]||palettes.sea, night=kind==="celebration";
+ let s=artDefs(kind)+'<ellipse cx="300" cy="197" rx="180" ry="165" fill="url(#btGlow)"/>';
+ if(night){
+  s+='<g fill="#ffe4a3" opacity=".8">'+Array.from({length:22},(_,i)=>'<circle cx="'+(28+(i*83)%545)+'" cy="'+(28+(i*43)%215)+'" r="'+(i%3===0?1.9:1)+'"/>').join("")+'</g>';
+  s+=fireworks(100,112,"#ffd279",.12+variant*.06,1)+fireworks(500,122,"#aee6f2",.58+variant*.08,.9)+fireworks(455,58,"#efb0b2",1.1,.53);
+  s+='<path d="M0 253 Q140 242 220 259T430 252T600 246" stroke="#f5d08c" stroke-opacity=".34" fill="none" stroke-width="2"/>';
+ }else{
+  s+='<g opacity=".36" fill="#f7f3d6"><circle cx="491" cy="92" r="29"/><path d="M45 109q20-22 42 0q24-20 44 0zM430 132q21-23 42 0q20-17 40 0z"/></g>';
+  if(kind==="sea")s+='<path d="M-12 242 Q90 225 190 242T390 241T612 234M-12 258 Q110 243 220 258T440 253T612 252" stroke="#d7f5e9" stroke-opacity=".48" fill="none" stroke-width="3"/>';
+  else if(kind==="city")s+='<g fill="#cde2ea" opacity=".22"><path d="M8 247v-79h35v-27h45v106h34v-61h36v61zM450 247v-85h43v-22h56v107h36v-56h22v56z"/></g>';
+  else s+='<path d="M0 260Q80 202 165 260M435 260Q525 202 600 260" fill="none" stroke="#e1edc1" stroke-width="4" opacity=".43"/>';
+ }
+ return s+'<ellipse cx="300" cy="284" rx="127" ry="15" fill="#142331" opacity=".25"/>';
+}
+function eye(cx,cy,rx,ry,delay){
+ return '<g transform="translate('+cx+' '+cy+')"><g><ellipse rx="'+rx+'" ry="'+ry+'" fill="#272529"/><ellipse cx="'+(-rx*.24)+'" cy="'+(-ry*.36)+'" rx="'+(rx*.28)+'" ry="'+(ry*.22)+'" fill="#fff"/><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .1;1 1;1 1" keyTimes="0;.54;.58;.62;1" dur="2.85s" begin="'+delay+'s" fill="freeze"/></g></g>';
+}
+function body(animal,variant){
+ const cap=animal==="capi";
+ const wiggle=(values,dur)=>'<animateTransform attributeName="transform" type="rotate" values="'+values+'" keyTimes="0;.2;.42;.64;.84;1" calcMode="spline" keySplines=".25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1" dur="'+dur+'s" fill="freeze"/>';
+ if(cap)return '<g stroke="#68442d" stroke-width="2.4" stroke-linejoin="round">'+
+ '<ellipse cx="-14" cy="41" rx="75" ry="58" fill="url(#btFur)"/><ellipse cx="-32" cy="81" rx="26" ry="14" fill="#91613e"/><ellipse cx="34" cy="83" rx="25" ry="13" fill="#9c633c"/>'+
+ '<path d="M-55 28Q-63 0-46-25Q-34-62-4-64Q28-75 49-44Q63-41 78-22Q91-5 77 12Q55 30 24 35Q-26 45-55 28Z" fill="url(#btFace)"/>'+
+ '<ellipse cx="-32" cy="-58" rx="13" ry="16" fill="#a36c46"/><ellipse cx="-30" cy="-58" rx="6" ry="8" stroke="none" fill="#e2a58b"/><ellipse cx="21" cy="-65" rx="12" ry="14" fill="#b47950"/>'+
+ '<path d="M45-21Q73-27 79-13Q82 7 62 16Q46 25 31 15" fill="#b57858" stroke="none"/>'+
+ '<ellipse cx="64" cy="-12" rx="9" ry="6.5" fill="#554039" stroke="none"/><path d="M63-6q-1 11-12 13" fill="none" stroke="#544036" stroke-linecap="round"/>'+
+ '<path d="M28 12q12 15 26 4" stroke="#65402e" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+ '<path d="M38 18v10q7 3 13-2v-10" fill="#fff5db" stroke-width="1.2"/>'+
+ '<ellipse cx="-18" cy="-8" rx="9" ry="5" fill="#d99482" stroke="none" opacity=".7"/>'+
+ eye(-3,-30,7.8,10,0)+eye(37,-31,6,8,.04)+
+ '<path d="M-13 3q7-5 11-3M-11 8q7-4 12-2M22 3q5-5 10-4" stroke="#8a5b40" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>'+
+ '<g transform="translate(-60 29)"><g><path d="M0-5Q-38-30-37-49Q-33-58-23-55Q-12-52 2-18Q13-3 0-5Z" fill="url(#btFur)"/>'+wiggle(variant%2?"0;-28;4;-22;3;0":"0;-18;9;-24;0;0",2.3)+'</g></g></g>';
+ return '<g stroke="#365663" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+
+ '<path d="M-19 42Q-43 42-67 65Q-92 83-105 71Q-115 64-98 56Q-116 56-112 44Q-108 33-82 38Q-57 44-40 24Z" fill="url(#btSeal)"/>'+
+ '<path d="M-46 37Q-40 9-29-10Q-15-26 13-14Q46 9 67 42Q93 63 76 82Q58 98 13 90Q-43 85-46 37Z" fill="url(#btSeal)"/>'+
+ '<path d="M5 25Q19 23 41 43Q60 65 46 79Q13 87-5 66Q-14 46 5 25Z" fill="#d1ded8" stroke="none"/>'+
+ '<path d="M-37-5Q-65-25-64-53Q-61-85-31-94Q-3-103 25-87Q48-72 54-48Q61-20 37-5Q4 19-37-5Z" fill="url(#btSealFace)"/>'+
+ '<ellipse cx="-48" cy="-70" rx="8" ry="10" fill="#7397a4"/><ellipse cx="-48" cy="-70" rx="4" ry="5" fill="#aec9c8" stroke="none"/>'+
+ '<g fill="url(#btMuzzle)" stroke="none"><ellipse cx="22" cy="-31" rx="23" ry="17"/><ellipse cx="48" cy="-31" rx="20" ry="15"/></g>'+
+ '<path d="M37-44Q30-50 23-43Q24-33 35-30Q44-33 46-43Q42-48 37-44Z" fill="#263c47" stroke="none"/>'+
+ '<path d="M34-30q-1 12-13 12M34-30q8 10 18 6" stroke="#365663" stroke-width="2" fill="none"/>'+
+ '<path d="M14-17Q34 5 50-19Q36-7 14-17Z" fill="#5b3640" stroke="none"/>'+
+ eye(-12,-58,7.5,10,0)+eye(35,-62,6.7,9,.04)+
+ '<g stroke="#58727a" stroke-width="1.65"><path d="M16-30l-32-8m32 13l-34 1m34 5l-28 9m66-26l24-13m-24 18l27-4m-27 9l23 7" fill="none"/></g>'+
+ '<g transform="translate(39 45)"><g><path d="M0-8Q36-34 49-44Q63-47 62-31Q52 1 17 17Z" fill="url(#btSeal)"/>'+wiggle(variant%2?"0;-26;5;-21;5;0":"0;-34;0;-25;4;0",2.3)+'</g></g></g>';
 }
 function mainSVG(kind,caption,animal,index,accent,symbol,variant,year){
- const v=variant%5,offset=v%2?250:-250,accentColor=accent||"#efb958";
- const poses=[
- '0;0;-7;8;-4;0',
- '0;-10;7;-8;10;0',
- '0;7;-6;9;-8;0',
- '0;-14;11;-11;8;0',
- '0;15;-13;17;-15;0'
- ];
- const energy='<g opacity=".85">'+Array.from({length:7},(_,i)=>'<circle cx="'+(65+i*74)+'" cy="'+(113+(i%3)*24)+'" r="'+(3+i%3)+'" fill="'+(i%2?"#fff0bb":"#ffe6f2")+'"><animate attributeName="opacity" values="0;1;0" begin="'+(2+i*.22)+'s" dur="1.4s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 22;0 -24;0 -50" begin="'+(2+i*.22)+'s" dur="2s" fill="freeze"/></circle>').join("")+'</g>';
- const label=caption.length>35?20:caption.length>25?24:29;
- const text='<text x="300" y="49" text-anchor="middle" fill="'+(kind==="celebration"?"#fff6d8":"#19425a")+'" font-family="Arial,sans-serif" font-weight="900" font-size="'+label+'">'+escape(caption)+'</text>';
- const support='<g transform="translate(390 206)"><circle r="42" fill="#fff7e7" stroke="'+accentColor+'" stroke-width="4"/><text y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" fill="'+accentColor+'">'+escape(symbol)+'</text><animateTransform attributeName="transform" type="translate" additive="sum" values="0 35;0 35;0 -20;0 -10;0 0" keyTimes="0;.33;.55;.7;1" dur="5.8s" fill="freeze"/></g>';
- const move='<g transform="translate(266 193)"><g><animateTransform attributeName="transform" type="translate" values="'+offset+' 0;0 0;0 -16;0 0;0 0" keyTimes="0;.28;.52;.73;1" dur="5.8s" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" values="'+poses[v]+'" dur="5.8s" fill="freeze"/>'+body(animal)+'</g></g></g>';
- return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 350" role="img" aria-label="'+escape(animal+" · "+caption)+'">'+bg(kind)+energy+text+support+move+'<text x="300" y="340" text-anchor="middle" fill="'+(kind==="celebration"?"#fff":"#315878")+'" font-family="Arial,sans-serif" font-size="13" font-weight="bold">BUSQUE TORRES</text></svg>';
+ const v=(variant||0)%5, night=kind==="celebration";
+ const brand='<text x="300" y="22" text-anchor="middle" fill="#fff4d4" font-family="Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="2.5">BUSQUE <tspan fill="#f3bd5b">TORRES</tspan></text>';
+ const label=caption.length>35?20:caption.length>25?25:caption.length>18?31:42;
+ const title='<text x="300" y="66" text-anchor="middle" fill="#fff7e6" stroke="'+(night?"#102241":"#153b50")+'" stroke-width="1" paint-order="stroke" font-family="Arial,sans-serif" font-size="'+label+'" font-weight="900">'+escape(caption)+'</text>';
+ const prop=night?'':'<g transform="translate(425 199)"><circle r="32" fill="#f8f2dc" stroke="#ffd18a" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#315d6c">'+escape(symbol)+'</text></g>';
+ const poses=["0;-5;4;-3;0","0;7;-4;4;0","0;-8;5;-4;0","0;6;-6;3;0","0;-6;7;-3;0"];
+ const x=animal==="capi"?292:310;
+ const move='<g transform="translate('+x+' 192)"><g><animateTransform attributeName="transform" type="translate" values="'+(v%2?-120:120)+' 12;0 0;0 -13;0 0;0 0" keyTimes="0;.27;.48;.72;1" calcMode="spline" keySplines=".14 .7 .24 1;.25 .1 .45 1;.45 0 .7 .6;.3 .2 .5 1" dur="'+DURATION+'s" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" values="'+poses[v]+'" keyTimes="0;.27;.48;.72;1" calcMode="spline" keySplines=".25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1" dur="'+DURATION+'s" fill="freeze"/><g transform="scale(1.05)">'+body(animal,v)+'</g></g></g></g>';
+ const sub=night?'<text x="300" y="304" text-anchor="middle" fill="#ffe8ae" font-family="Arial,sans-serif" font-size="14" font-weight="700">Que venha um ano incrível!</text>':'';
+ return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 350" role="img" aria-label="'+escape(animal+" · "+caption)+'">'+scenery(kind,v)+brand+title+prop+move+sub+'</svg>';
 }
 function localCalendar(date){
  const a=[["2026-12-26","2027-01-01","reveillon"],["2027-01-30","2027-02-02","navegantes"],["2027-02-03","2027-02-09","carnaval"],["2027-03-05","2027-03-08","mulher"],["2027-03-21","2027-03-28","pascoa"],["2027-04-17","2027-04-19","povos-indigenas"],["2027-04-21","2027-04-25","balonismo"],["2027-05-01","2027-05-01","trabalhador"],["2027-05-03","2027-05-09","maes"],["2027-05-17","2027-05-21","torres"],["2027-06-05","2027-06-05","meio-ambiente"],["2027-06-06","2027-06-12","namorados"],["2027-06-18","2027-06-24","sao-joao"],["2027-07-20","2027-07-20","amigo"],["2027-08-02","2027-08-08","pais"],["2027-08-22","2027-08-22","folclore"],["2027-09-07","2027-09-07","independencia"],["2027-09-13","2027-09-20","farroupilha"],["2027-09-21","2027-09-23","primavera"],["2027-10-05","2027-10-12","criancas"],["2027-10-29","2027-10-31","halloween"],["2027-11-20","2027-11-20","consciencia-negra"],["2027-11-26","2027-11-26","black-friday"],["2027-12-01","2027-12-25","natal-2027"],["2027-12-26","2028-01-01","reveillon-2028"]];
@@ -98,12 +146,12 @@ function render(campaign){
  document.body.classList.add("bt-natal");
  stage.setAttribute("aria-label",choice.animal==="capi"?"Animação da capivara do Busque Torres":"Animação do lobo-marinho do Busque Torres");
  stage.innerHTML='<div class="bt-dynamic-mascot" style="position:absolute;inset:0;width:100%;height:100%">'+art+'</div><button type="button" class="bt-replay" aria-label="Reproduzir animação">↻ Animar</button>';
- stage.style.cssText="position:absolute;inset:0;overflow:hidden;background:#b6dce9;";
+ stage.style.cssText="position:absolute;inset:0;overflow:hidden;background:"+backdrop(kind)+";";
  const svg=stage.querySelector("svg");
  svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
  stage.querySelector(".bt-replay").addEventListener("click",()=>{try{svg.setCurrentTime(0);svg.unpauseAnimations()}catch{}});
  const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- if(reduce){svg.pauseAnimations();svg.setCurrentTime(5.8)}
+ if(reduce){svg.pauseAnimations();svg.setCurrentTime(DURATION)}
 }
 async function findCampaign(){
  // Calendario em cache curto: a agenda pode ser alterada pelo administrador.
@@ -118,5 +166,10 @@ async function findCampaign(){
  if(Array.isArray(items))return null;
  return localCalendar(TODAY);
 }
-if(PREVIEW){window.BT_MASCOTES_RENDER=config=>{PREVIEW=config||{};render(PREVIEW.campaign||null)};render(PREVIEW.campaign||null)}else findCampaign().then(render).catch(()=>render(localCalendar(TODAY)));
+if(PREVIEW){window.BT_MASCOTES_RENDER=config=>{PREVIEW=config||{};render(PREVIEW.campaign||null)};render(PREVIEW.campaign||null)}else {
+ let initial=localCalendar(TODAY);
+ try{const c=JSON.parse(sessionStorage.getItem("bt-mascotes-campanhas-cache-v2")||"null");if(c&&c.day===TODAY&&Date.now()-c.at<3600000&&Array.isArray(c.rows)){const a=c.rows.filter(x=>x.ativa&&x.inicio<=TODAY&&x.fim>=TODAY&&EVENTS[x.diretorio]).sort((x,y)=>Number(y.prioridade)-Number(x.prioridade));initial=a.length?a[0].diretorio:null;}}catch{}
+ render(initial);
+ findCampaign().then(c=>{if(c!==initial)render(c)}).catch(()=>{});
+}
 })();
