@@ -27,8 +27,7 @@
   }
   function navigationType(from, to) {
     const a = route(from), b = route(to);
-    return a === "profile" && b === "home" ? "bt-back" :
-      a === "home" && b === "profile" ? "bt-open" : "";
+    return a === "profile" && b === "home" ? "bt-back" : "";
   }
   function safeType(vt, type) {
     if (!vt) return false;
@@ -83,19 +82,14 @@
       vt.finished?.catch(() => {}).finally(cleanupShards);
     } catch { cleanupShards(); event.viewTransition?.skipTransition?.(); }
   });
-  window.addEventListener("pagereveal", event => {
-    try {
-      cleanupShards();
-      safeType(event.viewTransition, navigationType(window.navigation?.activation?.from?.url, location.href));
-    } catch { event.viewTransition?.skipTransition?.(); }
-  });
   window.addEventListener("pageshow", cleanupShards);
 
   // Home-only effects. Profile and SEO pages use only the native transitions above.
-  let dock, dockLink, dockName, lastSponsor = "", overlay, scheduled = false;
+  let dock, dockLink, dockName, lastSponsor = "", overlay, scheduled = false, lastTop = 0, hasObserver = false;
   function clearOverlay() {
     if (overlay) { overlay.remove(); overlay = null; }
-    $("bannerSection")?.classList.remove("bt-motion-wiping");
+    const banner=$("bannerSection");
+    if (banner?.classList.contains("bt-motion-wiping")) banner.classList.remove("bt-motion-wiping");
   }
   function syncDock() {
     if (!dock) return;
@@ -120,7 +114,7 @@
       dockLink.setAttribute("aria-label", link.getAttribute("aria-label") || sponsor);
       if (shown) animate(dockName, [{ opacity: .2, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], { duration: 440 });
     } else if (dockName.textContent !== sponsor) dockName.textContent = sponsor;
-    dock.style.top = top + "px";
+    if(top!==lastTop){dock.style.top=top+"px";lastTop=top;}
     if (dock.hidden === shown) dock.hidden = !shown;
   }
   function scheduleDock() {
@@ -142,11 +136,14 @@
       button.addEventListener("click", () => $(id)?.click()); nav.append(button);
     }
     dock.append(badge, dockLink, nav); document.body.append(dock);
-    addEventListener("scroll", scheduleDock, { passive: true });
+    addEventListener("scroll", () => { if (!hasObserver || lastTop > 0 || window.scrollY < 180) scheduleDock(); }, { passive: true });
     addEventListener("resize", scheduleDock, { passive: true });
     addEventListener("pageshow", scheduleDock);
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(scheduleDock, { threshold: [0, .005, 1] }).observe($("bannerSection"));
+      hasObserver=true;
+      const io=new IntersectionObserver(scheduleDock, { threshold: [0, .005, 1] });
+      io.observe($("bannerSection"));
+      const nav=document.querySelector(".home-nav");if(nav)io.observe(nav);
     }
     if ("MutationObserver" in window) {
       new MutationObserver(scheduleDock).observe(document.body, { attributes: true, attributeFilter: ["class"] });
@@ -165,10 +162,11 @@
       if (reduced.matches || !visible(banner) || !previousHref || previousHref === href || route(previousHref) !== "profile" ||
           !original || original.hidden || !original.complete || !original.naturalWidth ||
           !image || original.getAttribute("src") === image) return;
+      const box=banner.getBoundingClientRect();if(Math.min(innerHeight,box.bottom)-Math.max(0,box.top)<Math.min(60,box.height*.25))return;
       const layer = document.createElement("div"); layer.className = "bt-motion-master-old";
       layer.setAttribute("aria-hidden", "true"); layer.inert = true;
       layer.style.background = getComputedStyle(banner).background;
-      for (const el of [$("bannerImageBg"), original]) {
+      for (const el of [original]) {
         if (!el || el.hidden || !el.complete || !el.naturalWidth) continue;
         const copy = el.cloneNode(false); copy.removeAttribute("id"); copy.removeAttribute("fetchpriority"); copy.classList.remove("trocando"); copy.alt = "";
         layer.append(copy);

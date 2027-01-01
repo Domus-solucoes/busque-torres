@@ -47,8 +47,9 @@
 @media(max-width:650px){.manage-grid,.manage-balance{grid-template-columns:1fr}.manage-grid .full{grid-column:auto}}
 
 </style>
-  <link rel="stylesheet" href="/assets/bt-motion-v1.css">
-  <script src="/js/bt-motion-v1.js" blocking="render"></script>
+  <link rel="stylesheet" href="/assets/bt-motion-v1.css?v=2">
+  <script>(function(){window.addEventListener("pagereveal",function(e){const v=e.viewTransition;if(!v)return;v.ready?.catch(()=>{});v.finished?.catch(()=>{});try{const src=new URL(window.navigation?.activation?.from?.url||"",location.href),p=src.pathname,to=location.pathname,back=src.origin===location.origin&&(p==="/empresa"||p==="/empresa.html"||p.startsWith("/empresa/"))&&(to==="/"||to==="/index.html"||to==="/index");if(back&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&v.types)v.types.add("bt-back");else v.skipTransition?.()}catch{v.skipTransition?.()}})})();</script>
+  <script defer src="/js/bt-motion-v1.js?v=2"></script>
 </head>
 <body>
 <header class="top"><div class="shell nav"><a class="brand" href="index.html">Busque <b>Torres</b></a><a class="back" href="index.html">← Voltar</a></div></header>

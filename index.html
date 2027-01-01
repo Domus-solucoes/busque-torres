@@ -1137,8 +1137,9 @@ html.bt-mascot-boot .search-wrap,body.bt-natal .search-wrap{display:block!import
 @keyframes bt-new-drop{from{transform:translateY(-65px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes bt-new-grow{from{transform:scale(.4);opacity:.2}to{transform:scale(1.1);opacity:1}}
 @keyframes bt-new-appear{from{opacity:0}to{opacity:1}}
-</style>  <link rel="stylesheet" href="/assets/bt-motion-v1.css">
-  <script src="/js/bt-motion-v1.js" blocking="render"></script>
+</style>  <link rel="stylesheet" href="/assets/bt-motion-v1.css?v=2">
+  <script>(function(){window.addEventListener("pagereveal",function(e){const v=e.viewTransition;if(!v)return;v.ready?.catch(()=>{});v.finished?.catch(()=>{});try{const src=new URL(window.navigation?.activation?.from?.url||"",location.href),p=src.pathname,to=location.pathname,back=src.origin===location.origin&&(p==="/empresa"||p==="/empresa.html"||p.startsWith("/empresa/"))&&(to==="/"||to==="/index.html"||to==="/index");if(back&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&v.types)v.types.add("bt-back");else v.skipTransition?.()}catch{v.skipTransition?.()}})})();</script>
+  <script defer src="/js/bt-motion-v1.js?v=2"></script>
 </head>
 <body>
 <div class="bt-offers-intro" id="btOffersIntro" aria-hidden="true"></div>

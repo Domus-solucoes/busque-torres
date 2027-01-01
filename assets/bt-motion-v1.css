@@ -30,10 +30,6 @@
 .bt-motion-crack{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none}
 .bt-motion-crack-inner{position:absolute;inset:0;overflow:visible}
 @media(prefers-reduced-motion:no-preference){
- html:active-view-transition-type(bt-open)::view-transition-old(root){animation:bt-motion-profile-old .35s ease both;mix-blend-mode:normal}
- html:active-view-transition-type(bt-open)::view-transition-new(root){animation:bt-motion-profile-new .62s cubic-bezier(.22,.75,.24,1) both;mix-blend-mode:normal}
- @keyframes bt-motion-profile-old{to{opacity:.1;transform:scale(.985)}}
- @keyframes bt-motion-profile-new{from{opacity:.2;transform:translateY(13px) scale(.98)}to{opacity:1;transform:none}}
  html:active-view-transition-type(bt-back)::view-transition-old(root){animation:none;opacity:0}
  html:active-view-transition-type(bt-back)::view-transition-new(root){animation:none;mix-blend-mode:normal}
  ::view-transition-group(bt-crack-left),::view-transition-group(bt-crack-right){animation:none;z-index:3}
