@@ -1137,7 +1137,9 @@ html.bt-mascot-boot .search-wrap,body.bt-natal .search-wrap{display:block!import
 @keyframes bt-new-drop{from{transform:translateY(-65px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes bt-new-grow{from{transform:scale(.4);opacity:.2}to{transform:scale(1.1);opacity:1}}
 @keyframes bt-new-appear{from{opacity:0}to{opacity:1}}
-</style></head>
+</style>  <link rel="stylesheet" href="/assets/bt-motion-v1.css">
+  <script src="/js/bt-motion-v1.js" blocking="render"></script>
+</head>
 <body>
 <div class="bt-offers-intro" id="btOffersIntro" aria-hidden="true"></div>
 <!-- BUSQUE TORRES: METRICA FOGUINHO EDGE+RPC FALLBACK -->
@@ -1957,6 +1959,7 @@ async function showBanner(){
   if(b.image)await prepararImagemMaster(b.image);
   if(token!==bannerRenderToken)return;
 
+  window.BusqueMotion?.beforeMaster(b.link,b.image);
   $("bannerTitle").textContent=b.title;
   $("bannerText").textContent=b.text;
   const nomeMaster=String(b.company?.nome||"Anuncie sua empresa aqui").trim();
@@ -1978,6 +1981,8 @@ async function showBanner(){
     fundo.removeAttribute("src");
     fundo.hidden=true;
   }
+
+  window.BusqueMotion?.afterMaster();
 
   // Fade curto somente depois que a nova imagem já está pronta.
   imagem.classList.add("trocando");
