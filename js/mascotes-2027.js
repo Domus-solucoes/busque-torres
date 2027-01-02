@@ -88,17 +88,17 @@ function body(animal,variant){
  '<g stroke="#58727a" stroke-width="1.65"><path d="M16-30l-32-8m32 13l-34 1m34 5l-28 9m66-26l24-13m-24 18l27-4m-27 9l23 7" fill="none"/></g>'+
  '<g transform="translate(39 45)"><g><path d="M0-8Q36-34 49-44Q63-47 62-31Q52 1 17 17Z" fill="url(#btSeal)"/>'+wiggle(variant%2?"0;-26;5;-21;5;0":"0;-34;0;-25;4;0",2.3)+'</g></g></g>';
 }
-function mainSVG(kind,caption,animal,index,accent,symbol,variant,year){
+function mainSVG(kind,caption,animal,index,accent,symbol,variant,showCaption){
  const v=(variant||0)%5, night=kind==="celebration";
- const brand='<text x="300" y="22" text-anchor="middle" fill="#fff4d4" font-family="Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="2.5">BUSQUE <tspan fill="#f3bd5b">TORRES</tspan></text>';
+ const brand='<text x="300" y="'+(showCaption?22:55)+'" text-anchor="middle" fill="#fff4d4" font-family="Arial,sans-serif" font-size="'+(showCaption?12:15)+'" font-weight="800" letter-spacing="2.5">BUSQUE <tspan fill="#f3bd5b">TORRES</tspan></text>';
  const label=caption.length>35?20:caption.length>25?25:caption.length>18?31:42;
- const title='<text x="300" y="66" text-anchor="middle" fill="#fff7e6" stroke="'+(night?"#102241":"#153b50")+'" stroke-width="1" paint-order="stroke" font-family="Arial,sans-serif" font-size="'+label+'" font-weight="900">'+escape(caption)+'</text>';
+ const title=showCaption?'<text x="300" y="66" text-anchor="middle" fill="#fff7e6" stroke="'+(night?"#102241":"#153b50")+'" stroke-width="1" paint-order="stroke" font-family="Arial,sans-serif" font-size="'+label+'" font-weight="900">'+escape(caption)+'</text>':'';
  const prop=night?'':'<g transform="translate(425 199)"><circle r="32" fill="#f8f2dc" stroke="#ffd18a" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#315d6c">'+escape(symbol)+'</text></g>';
  const poses=["0;-5;4;-3;0","0;7;-4;4;0","0;-8;5;-4;0","0;6;-6;3;0","0;-6;7;-3;0"];
  const x=animal==="capi"?292:310;
  const move='<g transform="translate('+x+' 192)"><g><animateTransform attributeName="transform" type="translate" values="'+(v%2?-120:120)+' 12;0 0;0 -13;0 0;0 0" keyTimes="0;.27;.48;.72;1" calcMode="spline" keySplines=".14 .7 .24 1;.25 .1 .45 1;.45 0 .7 .6;.3 .2 .5 1" dur="'+DURATION+'s" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" values="'+poses[v]+'" keyTimes="0;.27;.48;.72;1" calcMode="spline" keySplines=".25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1;.25 .1 .5 1" dur="'+DURATION+'s" fill="freeze"/><g transform="scale(1.05)">'+body(animal,v)+'</g></g></g></g>';
  const sub=night?'<text x="300" y="304" text-anchor="middle" fill="#ffe8ae" font-family="Arial,sans-serif" font-size="14" font-weight="700">Que venha um ano incrível!</text>':'';
- return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 350" role="img" aria-label="'+escape(animal+" · "+caption)+'">'+scenery(kind,v)+brand+title+prop+move+sub+'</svg>';
+ return '<svg xmlns="'+svgNS+'" viewBox="0 0 600 '+(showCaption?350:310)+'" role="img" aria-label="'+escape(animal+" · "+caption)+'">'+scenery(kind,v)+brand+title+prop+move+sub+'</svg>';
 }
 
 /* Reveillon: oito historias visuais, sem novos downloads ou loops. */
@@ -217,7 +217,8 @@ function render(campaign){
  if(event){[caption,kind,symbol]=event}
  else {const month=PREVIEW?Math.max(1,Math.min(12,Number(PREVIEW.month)||1)):Number(TODAY.slice(5,7));kind=SEASONS[month-1];caption=THEMES[choice.theme];symbol=ICONS[choice.theme]}
  const isNY=campaign==="reveillon"||campaign==="reveillon-2028";
- const art=isNY?newYearSVG(caption,choice.animal,choice.variant):mainSVG(kind,caption,choice.animal,choice.theme,null,symbol,choice.variant);
+ const art=isNY?newYearSVG(caption,choice.animal,choice.variant):mainSVG(kind,caption,choice.animal,choice.theme,null,symbol,choice.variant,!!event);
+ stage.classList.toggle("bt-normal-scene",!event);
  stage.hidden=false;
  document.body.classList.add("bt-natal");
  stage.setAttribute("aria-label",choice.animal==="capi"?"Animação da capivara do Busque Torres":"Animação do lobo-marinho do Busque Torres");

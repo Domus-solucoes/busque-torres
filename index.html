@@ -32,7 +32,7 @@
     }catch{}
   })();
   </script>
-  <link rel="preload" as="script" href="js/mascotes-2027.js">
+  <link rel="preload" as="script" href="js/mascotes-2027.js?v=3">
   <link rel="preconnect" href="https://xwkmsqawiimouilldwit.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="//xwkmsqawiimouilldwit.supabase.co">
   <title>Busque Torres — Tudo o que você procura em um só lugar</title>
@@ -1073,7 +1073,7 @@
 @media(prefers-reduced-motion:reduce){.hero-servicos-callout a{animation:none}}
 </style><style id="bt-natal-style">
 .hero-servicos-callout,#busqueServicosStrip{display:none!important}
-html.bt-mascot-boot .hero,body.bt-natal .hero{height:350px!important;min-height:350px!important;padding:16px 0 45px!important;background:#081b33!important}
+html.bt-mascot-boot .hero,body.bt-natal .hero{height:270px!important;min-height:270px!important;max-height:270px!important;aspect-ratio:auto!important;padding:16px 0 45px!important;background:#081b33!important}
 html.bt-mascot-boot .hero-city-art,html.bt-mascot-boot .hero-city-shade,html.bt-mascot-boot .hero:before,body.bt-natal .hero-city-art,body.bt-natal .hero-city-shade,body.bt-natal .hero:before{display:none!important}
 html.bt-mascot-boot .home-nav,body.bt-natal .home-nav{position:relative!important;top:auto!important;left:auto!important;transform:none!important;z-index:8!important}
 html.bt-mascot-boot .search-wrap,body.bt-natal .search-wrap{display:block!important}
@@ -1090,10 +1090,12 @@ html.bt-mascot-boot .search-wrap,body.bt-natal .search-wrap{display:block!import
 @keyframes bt-step{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes bt-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes bt-drop{0%{opacity:0;transform:translateY(-105px) rotate(-25deg)}15%{opacity:1}100%{opacity:1;transform:translateY(0)}}
-@media(max-width:640px){html.bt-mascot-boot .hero,body.bt-natal .hero{height:360px!important;min-height:360px!important}html.bt-mascot-boot .home-nav,body.bt-natal .home-nav{margin-top:0!important}html.bt-mascot-boot .home-nav .nav-actions,body.bt-natal .home-nav .nav-actions{position:relative!important;top:auto!important;right:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:6px!important}#bt-natal .bt-brand{top:94px;font-size:23px;line-height:1.2}#bt-natal .bt-greeting{top:125px;font-size:29px}#bt-natal .bt-actor{height:145px;width:145px;bottom:36px}}
+@media(max-width:640px){html.bt-mascot-boot .hero,body.bt-natal .hero{height:265px!important;min-height:265px!important;max-height:265px!important}html.bt-mascot-boot .home-nav,body.bt-natal .home-nav{margin-top:0!important}html.bt-mascot-boot .home-nav .nav-actions,body.bt-natal .home-nav .nav-actions{position:relative!important;top:auto!important;right:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:6px!important}#bt-natal .bt-brand{top:94px;font-size:23px;line-height:1.2}#bt-natal .bt-greeting{top:125px;font-size:29px}#bt-natal .bt-actor{height:145px;width:145px;bottom:36px}}
 @media(prefers-reduced-motion:reduce){#bt-natal:not(.bt-play) *,#bt-natal:not(.bt-play) *:before{animation:none!important}}
 #bt-natal:not(.bt-play) .bt-actor,#bt-natal:not(.bt-play) .bt-greeting,#bt-natal:not(.bt-play) .bt-wave,#bt-natal:not(.bt-play) .bt-step,#bt-natal:not(.bt-play) .bt-step2,#bt-natal:not(.bt-play) .bt-gift{animation:none!important}
 #bt-natal .bt-replay{position:absolute;right:12px;bottom:48px;z-index:7;pointer-events:auto;border:1px solid #e6b84b;border-radius:20px;padding:6px 10px;color:white;background:#081b33;font:600 12px Arial;cursor:pointer}
+#bt-natal.bt-normal-scene .bt-dynamic-mascot{inset:12px 0 26px!important;height:auto!important}
+@media(max-width:640px){#bt-natal.bt-normal-scene .bt-dynamic-mascot{inset:53px 0 27px!important}#bt-natal.bt-normal-scene .bt-replay{left:12px;right:auto;bottom:32px}}
 #bt-natal.bt-play .bt-actor{animation:bt-enter-transform 2.7s ease-out both!important}
 @keyframes bt-enter-transform{from{transform:translateX(calc(-50vw - 100%))}to{transform:translateX(-50%)}}
 #bt-natal.bt-play .bt-greeting{animation:bt-reveal .8s 4.7s both!important}
@@ -2277,6 +2279,6 @@ registrarMetrica("visita_site",null,"index");
 </script>
 
 <!-- Mascotes 2027: inativo ate 26/12/2026; preserva o Natal atual -->
-<script defer src="js/mascotes-2027.js"></script>
+<script defer src="js/mascotes-2027.js?v=3"></script>
 </body>
 </html>
